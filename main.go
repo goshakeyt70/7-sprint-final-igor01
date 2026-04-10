@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -46,10 +47,17 @@ func mainHandle(w http.ResponseWriter, req *http.Request) {
 	io.WriteString(w, answer)
 }
 
+// setupServer инициализирует маршрутизатор и регистрирует обработчики
+func setupServer() *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc(`/cafe`, mainHandle)
+	return mux
+}
+
 func main() {
-	http.HandleFunc(`/cafe`, mainHandle)
-	err := http.ListenAndServe(":8080", nil)
-	if err != nil {
+	mux := setupServer()
+	fmt.Println("Сервер запущен на :8080")
+	if err := http.ListenAndServe(":8080", mux); err != nil {
 		panic(err)
 	}
 }
